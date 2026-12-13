@@ -1,0 +1,10 @@
+{% extends "scoring/base.html" %}
+{% block content %}
+<h1>Версии модели</h1><p>Активация версии применяется к новым расчётам.</p>
+<div class="panel table-wrap"><table><thead><tr><th>Версия</th><th>Дата создания</th><th>Состояние</th><th>Действие</th></tr></thead>
+<tbody>{% for version in versions %}<tr><td><a href="{% url 'editor' version.pk %}">№ {{ version.pk }} · {{ version.name }}</a></td>
+<td>{{ version.created|date:"d.m.Y H:i" }}</td><td><span class="status {{ version.state }}">{{ version.get_state_display }}</span></td>
+<td><form method="post" action="{% url 'clone' version.pk %}">{% csrf_token %}
+<button class="secondary">Создать копию</button></form></td></tr>
+{% empty %}<tr><td colspan="4">Версий пока нет. Создайте начальную модель командой seed_demo.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "scoring/base.html" %}
+{% block content %}
+<div class="pagehead"><div><h1>{% if review %}На рассмотрении{% else %}Заявки{% endif %}</h1>
+<p>Анкеты клиентов и последние оценки</p></div>
+<div class="actions">
+{% if review %}<a class="button secondary" href="{% url 'applications' %}">Все заявки</a>
+{% else %}<a class="button secondary" href="?review=1">На рассмотрении</a>{% endif %}
+<a class="button" href="{% url 'new' %}">Новая заявка</a></div></div>
+<div class="panel table-wrap"><table>
+<thead><tr><th>Номер</th><th>Дата</th><th>Клиент</th><th>Сумма, тыс. руб.</th><th>Статус</th><th>Балл</th><th>Действие</th></tr></thead>
+<tbody>{% for row in rows %}<tr>
+<td>№ {{ row.pk }}</td><td>{{ row.created|date:"d.m.Y H:i" }}</td><td>{{ row.client }}</td>
+<td>{{ row.amount|floatformat:2 }}</td><td><span class="status {{ row.status }}">{{ row.get_status_display }}</span></td>
+<td>{% if row.latest_score is not None %}{{ row.latest_score|floatformat:1 }}{% else %}—{% endif %}</td>
+<td>{% if row.latest_id %}<a href="{% url 'result' row.latest_id %}">Результат</a>
+{% else %}<a href="{% url 'questionnaire' row.pk %}">Продолжить</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">Заявок в этом разделе пока нет.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

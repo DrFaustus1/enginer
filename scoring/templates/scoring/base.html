@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Кредитный профиль{% endblock %}</title>
+  {% load static %}<link rel="stylesheet" href="{% static 'scoring/main.css' %}">
+  <script defer src="{% static 'scoring/main.js' %}"></script>
+</head>
+<body>
+<header class="topbar"><div class="shell masthead">
+  <a class="brand" href="{% url 'home' %}">Кредитный профиль</a>
+  {% if user.is_authenticated %}
+  <nav aria-label="Разделы">
+    {% if request.can_score %}
+    <a href="{% url 'applications' %}">Заявки</a><a href="{% url 'clients' %}">Клиенты</a><a href="{% url 'journal' %}">Журнал оценок</a>
+    {% endif %}
+    {% if request.can_model %}<a href="{% url 'versions' %}">Версии модели</a>{% endif %}
+    {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Администрирование</a>{% endif %}
+  </nav>
+  <form method="post" action="{% url 'logout' %}" class="identity">{% csrf_token %}
+    <span>{{ user.get_full_name|default:user.username }}</span><button class="secondary" type="submit">Выйти</button>
+  </form>
+  {% endif %}
+</div></header>
+<main class="shell">
+  {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body></html>

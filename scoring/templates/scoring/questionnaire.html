@@ -1,0 +1,19 @@
+{% extends "scoring/base.html" %}
+{% block content %}
+<a class="back" href="{% url 'applications' %}">← Заявки</a>
+<h1>{% if app %}Анкета заявки № {{ app.pk }}{% else %}Новая заявка{% endif %}</h1>
+<p>Суммы в тыс. руб. · 100,00 = 100 000 ₽.</p>
+<form method="post" {% if app %}action="{% url 'questionnaire' app.pk %}"{% endif %} id="questionnaire">{% csrf_token %}
+<section class="panel"><h2>Клиент</h2>{{ customer.non_field_errors }}
+<div class="grid">{% include "scoring/fields.html" with form=customer %}</div></section>
+<section class="panel"><h2>Новый кредит и доход</h2>{{ credit.non_field_errors }}
+<div class="grid">{% include "scoring/fields.html" with form=credit %}</div></section>
+<section class="panel"><h2>Обязательства</h2><p>Платежи по закрытым кредитам исключаются из нагрузки. Просрочки учитываются по всем строкам.</p>
+{{ obligations.management_form }}{{ obligations.non_form_errors }}
+<div id="debts">{% for form in obligations %}{% include "scoring/debt.html" %}{% endfor %}</div>
+<template id="empty-debt">{% include "scoring/debt.html" with form=obligations.empty_form %}</template>
+<button class="secondary" type="button" id="add-debt">Добавить обязательство</button>
+<p aria-live="polite" id="load-preview"></p></section>
+<div class="actions"><button class="secondary" name="action" value="draft">Сохранить черновик</button>
+<button name="action" value="assess">Запустить оценку</button></div></form>
+{% endblock %}

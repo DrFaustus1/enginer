@@ -1,0 +1,40 @@
+{% extends "scoring/base.html" %}
+{% block content %}
+<a class="back" href="{% url 'versions' %}">← Версии модели</a>
+<div class="pagehead"><div><h1>Модель № {{ version.pk }} · {{ version.name }}</h1>
+<span class="status {{ version.state }}">{{ version.get_state_display }}</span></div>
+<form method="post" action="{% url 'clone' version.pk %}">{% csrf_token %}<button class="secondary">Создать копию</button></form></div>
+{% for error in errors %}<p class="notice error">{{ error }}</p>{% endfor %}
+{% if draft %}<div class="actions editor-actions">
+<button form="model-editor" name="action" value="save" class="secondary">Сохранить</button>
+<button form="model-editor" name="action" value="check" class="secondary">Проверить</button>
+<form method="post" action="{% url 'activate' version.pk %}" id="activation">{% csrf_token %}
+<button title="Активировать сохранённую версию">Активировать</button></form></div>
+<form method="post" id="model-editor">{% csrf_token %}
+{% endif %}
+<section class="panel"><h2>Параметры версии</h2>
+{% if draft %}{{ form.non_field_errors }}<div class="grid">{% include "scoring/fields.html" %}{% include "scoring/fields.html" with form=labels_form %}</div>
+{% else %}<p>{{ version.note }}</p><p>Пороги рекомендации: {{ version.lower }} и {{ version.upper }} баллов.</p>{% endif %}</section>
+<section class="panel"><h2>Термы</h2><p>T — треугольник, P — трапеция. Параметр d нужен для трапеции.</p>
+{% if draft %}{{ term_forms.management_form }}{{ term_forms.non_form_errors }}
+{% for form in term_forms %}<div class="term"><h3>{{ form.instance.variable.name }} · {{ form.instance.index }}</h3>
+{{ form.non_field_errors }}<div class="grid">{% include "scoring/fields.html" %}</div></div>{% endfor %}
+{% else %}<div class="table-wrap"><table><thead><tr><th>Переменная</th><th>Терм</th><th>Функция</th><th>a</th><th>b</th><th>c</th><th>d</th></tr></thead>
+<tbody>{% for term in terms %}<tr><td>{{ term.variable.name }}</td><td>{{ term.name }}</td><td>{{ term.shape }}</td>
+<td>{{ term.a }}</td><td>{{ term.b }}</td><td>{{ term.c }}</td><td>{{ term.d|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+<section class="panel"><h2>Графики сохранённых термов</h2><div class="chart-grid">
+{% for chart in charts %}{% include "scoring/chart.html" %}{% endfor %}</div></section>
+<section class="panel"><h2>Правила</h2>
+<div class="grid filters"><label for="rule-filter">Номер или условие<input id="rule-filter" type="search"></label>
+<label for="output-filter">Заключение<select id="output-filter"><option value="">Все</option>
+{% for index, term in outputs.items %}<option value="{{ index }}">{{ term.name }}</option>{% endfor %}</select></label></div>
+<div class="table-wrap"><table><thead><tr><th>№</th><th>Доход</th><th>Нагрузка</th><th>Стаж</th><th>Просрочки</th><th>Заключение</th></tr></thead>
+<tbody id="rule-rows">{% for row in rows %}<tr data-output="{{ row.choice }}"><td>{{ row.number }}</td>
+{% for label in row.labels %}<td>{{ label }}</td>{% endfor %}<td>
+{% if draft %}<select name="rule_{{ row.number }}" aria-label="Заключение правила № {{ row.number }}">
+{% for index, term in outputs.items %}<option value="{{ index }}" {% if row.choice == index %}selected{% endif %}>{{ term.name }}</option>{% endfor %}</select>
+{% else %}{{ row.output.name|default:"—" }}{% endif %}</td></tr>{% endfor %}
+<tr id="rules-empty" hidden><td colspan="6">Правила по заданным условиям отсутствуют.</td></tr></tbody></table></div></section>
+{% if draft %}<div class="actions"><button name="action" value="save" class="secondary">Сохранить</button>
+<button name="action" value="check">Проверить</button></div></form>{% endif %}
+{% endblock %}

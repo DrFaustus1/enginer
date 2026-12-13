@@ -1,0 +1,35 @@
+{% extends "scoring/base.html" %}
+{% block content %}
+<a class="back" href="{% url 'applications' %}">← Заявки</a>
+<div class="pagehead"><div><h1>Результат заявки № {{ assessment.application_id }}</h1>
+<p>{{ assessment.snapshot.client }} · {{ assessment.created|date:"d.m.Y H:i" }} · Оценка № {{ assessment.pk }}</p></div>
+<div class="actions"><button type="button" class="secondary" id="print">Печать</button>
+{% if latest %}<form method="post" action="{% url 'repeat' assessment.application_id %}">{% csrf_token %}
+<input type="hidden" name="submission" value="{{ token }}"><button>Оценить повторно</button></form>{% endif %}</div></div>
+<section class="panel summary">
+<div><span>Балл</span><strong class="score">{{ assessment.score|floatformat:2 }} <small>/ 100</small></strong></div>
+<div><span>Словесный уровень</span><strong>{{ assessment.level }}</strong></div>
+<div><span>Рекомендация модели</span><strong>{{ assessment.get_recommendation_display }}</strong></div>
+<div><span>Версия модели</span><strong>№ {{ assessment.version_id }} · {{ assessment.snapshot.version }}</strong></div>
+{% if assessment.decision %}<div><span>Итоговое решение</span><strong>{{ assessment.get_decision_display }}</strong>
+{% if assessment.decided_by %}<small>{{ assessment.decided_by.get_full_name|default:assessment.decided_by.username }} · {{ assessment.decided_at|date:"d.m.Y H:i" }}</small>{% endif %}</div>{% endif %}
+{% if assessment.comment %}<p>{{ assessment.comment }}</p>{% endif %}
+{% if can_decide %}<form class="decision" method="post" action="{% url 'decision' assessment.pk %}">{% csrf_token %}
+<h2>Окончательное решение</h2>{{ decision_form.as_p }}<button>Зафиксировать решение</button></form>{% endif %}
+<p class="notice disclaimer">Балл не является вероятностью возврата кредита. Рекомендация не служит основанием для реальной выдачи кредита или отказа.</p>
+</section>
+<section class="panel"><h2>Входные данные и принадлежность</h2>
+<p>Нагрузка = 100 × ({{ assessment.snapshot.existing }} + {{ assessment.snapshot.payment }}) / {{ assessment.snapshot.income }} = {{ assessment.inputs.load|floatformat:4 }} %.
+В скобках действующие и новый ежемесячный платёж в тыс. руб.</p>
+<div class="table-wrap"><table><thead><tr><th>Показатель</th><th>Значение</th><th colspan="3">Степени принадлежности</th></tr></thead><tbody>
+{% for row in details %}<tr><th>{{ row.name }}</th><td>{{ row.value|floatformat:"-4" }} {{ row.unit }}</td>
+{% for name, value in row.terms %}<td>{{ name }} · {{ value }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel"><h2>Функции принадлежности</h2><div class="chart-grid">
+{% for chart in charts %}{% include "scoring/chart.html" %}{% endfor %}</div></section>
+<section class="panel"><h2>Протокол расчёта</h2>
+{% with strongest=assessment.protocol.0 %}<p>Наибольшая активация у правила № {{ strongest.number }}.
+{{ strongest.text }}. Балл учитывает вклад всех сработавших правил.</p>{% endwith %}
+<div class="table-wrap"><table><thead><tr><th>Правило</th><th>Условия и заключение</th><th>Активация α</th></tr></thead>
+<tbody>{% for row in assessment.protocol %}<tr><td>№ {{ row.number }}</td><td>{{ row.text }}</td><td>{{ row.alpha|stringformat:".12g" }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

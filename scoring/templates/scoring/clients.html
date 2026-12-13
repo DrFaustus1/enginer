@@ -1,0 +1,15 @@
+{% extends "scoring/base.html" %}
+{% block content %}
+<div class="pagehead"><div><h1>Клиенты</h1><p>Обязательства можно изменить в анкете заявки.</p></div>
+<a class="button" href="{% url 'new' %}">Новый клиент и заявка</a></div>
+<div class="panel table-wrap"><table><thead><tr><th>ФИО</th><th>Дата рождения</th><th>Телефон</th><th>Обязательства</th><th>Действие</th></tr></thead>
+<tbody>{% for client in rows %}<tr><td>{{ client }}</td><td>{{ client.birth|date:"d.m.Y" }}</td>
+<td>{{ client.phone|default:"—" }}</td><td>
+{% if client.obligations.all %}
+<details><summary>Посмотреть · {{ client.obligations.all|length }}</summary>
+<ul>{% for debt in client.obligations.all %}<li>{{ debt.lender }} · {% if debt.closed %}закрыт{% else %}действует{% endif %}
+<br>Платёж {{ debt.payment|floatformat:2 }} тыс. руб. · Просрочки за три года: {{ debt.delays }}</li>{% endfor %}</ul></details>
+{% else %}Нет обязательств{% endif %}
+</td><td><a href="{% url 'new_client' client.pk %}">Создать заявку</a></td></tr>
+{% empty %}<tr><td colspan="5">Клиентов пока нет.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

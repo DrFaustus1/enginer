@@ -1,0 +1,17 @@
+{% load l10n %}
+<figure class="chart">
+<figcaption>{{ chart.name }}, {{ chart.unit }}</figcaption>
+{% localize off %}
+<svg viewBox="0 0 418 162" role="img" aria-label="График принадлежности: {{ chart.name }}">
+<path d="M44 28H392 M44 81H392" stroke="#dbe4e3" fill="none"/>
+<path d="M44 26V133H394" stroke="#6b827e" fill="none"/>
+<text x="12" y="16">μ(x)</text><text x="26" y="32">1</text><text x="26" y="137">0</text>
+{% for tick in chart.ticks %}<text x="{{ tick.x }}" y="152" text-anchor="middle">{{ tick.label }}</text>{% endfor %}
+{% if chart.fill %}<polygon points="{{ chart.fill }}" fill="#6ac4b2" opacity=".48"/>{% endif %}
+{% for line in chart.lines %}<polyline points="{{ line.points }}" stroke="{{ line.color }}" stroke-width="2" fill="none"/>{% endfor %}
+{% if chart.marker %}<line x1="{{ chart.marker }}" y1="27" x2="{{ chart.marker }}" y2="133" stroke="#172c35" stroke-width="2" stroke-dasharray="4 3"/>{% endif %}
+</svg>
+{% endlocalize %}
+<div class="legend">{% for line in chart.lines %}<span style="color:{{ line.color }}">{{ line.name }}</span>{% endfor %}
+{% if chart.fill %}<span>Заливка — объединение, пунктир — центр тяжести</span>{% elif chart.marker %}<span>Пунктир — значение анкеты</span>{% endif %}</div>
+</figure>
